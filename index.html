@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Pass Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .print-only { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Gate Pass System</h1>
+            <p class="text-gray-600">Manage visitor and employee gate passes efficiently</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-white rounded-lg shadow-md p-1 flex">
+                <button onclick="showTab('create')" id="createTab" class="px-6 py-2 rounded-md font-medium transition-all duration-200 bg-blue-600 text-white">
+                    Create Pass
+                </button>
+                <button onclick="showTab('manage')" id="manageTab" class="px-6 py-2 rounded-md font-medium transition-all duration-200 text-gray-600 hover:text-blue-600">
+                    Manage Passes
+                </button>
+                <button onclick="showTab('verify')" id="verifyTab" class="px-6 py-2 rounded-md font-medium transition-all duration-200 text-gray-600 hover:text-blue-600">
+                    Verify Pass
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Pass Tab -->
+        <div id="createSection" class="fade-in">
+            <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">Create New Gate Pass</h2>
+                
+                <form id="gatePassForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+                            <input type="text" id="visitorName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                            <input type="tel" id="phoneNumber" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Pass Type *</label>
+                            <select id="passType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Select Pass Type</option>
+                                <option value="visitor">Visitor</option>
+                                <option value="employee">Employee</option>
+                                <option value="contractor">Contractor</option>
+                                <option value="delivery">Delivery</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Department/Company</label>
+                            <input type="text" id="department" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Valid From *</label>
+                            <input type="datetime-local" id="validFrom" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Valid Until *</label>
+                            <input type="datetime-local" id="validUntil" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Purpose of Visit</label>
+                        <textarea id="purpose" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Brief description of visit purpose"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-200">
+                            Generate Pass
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Manage Passes Tab -->
+        <div id="manageSection" class="hidden fade-in">
+            <div class="max-w-6xl mx-auto bg-white rounded-xl shadow-lg p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold text-gray-800">Manage Gate Passes</h2>
+                    <div class="flex gap-4 flex-wrap">
+                        <input type="text" id="searchPasses" placeholder="Search passes..." class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <select id="filterStatus" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="expired">Expired</option>
+                            <option value="revoked">Revoked</option>
+                        </select>
+                        <button onclick="exportData()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Export Data
+                        </button>
+                        <button onclick="showImportModal()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Import Data
+                        </button>
+                        <button onclick="syncData()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg transition-colors duration-200">
+                            Sync Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pass ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valid Until</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="passesTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Passes will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verify Pass Tab -->
+        <div id="verifySection" class="hidden fade-in">
+            <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">Verify Gate Pass</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pass ID *</label>
+                        <input type="text" id="verifyPassId" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter Pass ID to verify">
+                    </div>
+
+                    <div class="flex justify-center">
+                        <button onclick="verifyPass()" class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-200">
+                            Verify Pass
+                        </button>
+                    </div>
+
+                    <div id="verificationResult" class="hidden mt-6 p-6 rounded-lg border"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Data Modal -->
+        <div id="importModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Import Data</h3>
+                        <button onclick="closeImportModal()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select JSON File</label>
+                            <input type="file" id="importFile" accept=".json" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div class="text-sm text-gray-600">
+                            <p>Or paste data directly:</p>
+                        </div>
+                        
+                        <div>
+                            <textarea id="importData" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Paste JSON data here..."></textarea>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                            <p class="text-sm text-yellow-800">
+                                <strong>Note:</strong> This will merge with existing data. Duplicate pass IDs will be updated.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button onclick="importData()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                            Import Data
+                        </button>
+                        <button onclick="closeImportModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pass Display Modal -->
+        <div id="passModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold text-gray-800">Gate Pass</h3>
+                        <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div id="passContent" class="space-y-4">
+                        <!-- Pass content will be populated here -->
+                    </div>
+
+                    <div class="flex gap-3 mt-6 no-print">
+                        <button onclick="printPass()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                            Print Pass
+                        </button>
+                        <button onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-200">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let gatePasses = JSON.parse(localStorage.getItem('gatePasses')) || [];
+        let currentTab = 'create';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setDefaultDateTime();
+            loadDataFromUrl(); // Check for shared data first
+            loadPasses();
+            setupEventListeners();
+        });
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all sections
+            document.getElementById('createSection').classList.add('hidden');
+            document.getElementById('manageSection').classList.add('hidden');
+            document.getElementById('verifySection').classList.add('hidden');
+
+            // Show selected section
+            document.getElementById(tabName + 'Section').classList.remove('hidden');
+
+            // Update tab buttons
+            document.querySelectorAll('[id$="Tab"]').forEach(tab => {
+                tab.classList.remove('bg-blue-600', 'text-white');
+                tab.classList.add('text-gray-600');
+            });
+
+            document.getElementById(tabName + 'Tab').classList.add('bg-blue-600', 'text-white');
+            document.getElementById(tabName + 'Tab').classList.remove('text-gray-600');
+
+            currentTab = tabName;
+
+            if (tabName === 'manage') {
+                loadPasses();
+            }
+        }
+
+        // Set default date and time
+        function setDefaultDateTime() {
+            const now = new Date();
+            const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+            
+            document.getElementById('validFrom').value = now.toISOString().slice(0, 16);
+            document.getElementById('validUntil').value = tomorrow.toISOString().slice(0, 16);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('gatePassForm').addEventListener('submit', createPass);
+            document.getElementById('searchPasses').addEventListener('input', filterPasses);
+            document.getElementById('filterStatus').addEventListener('change', filterPasses);
+        }
+
+        // Generate unique pass ID
+        function generatePassId() {
+            return 'GP' + Date.now().toString().slice(-8) + Math.random().toString(36).substr(2, 4).toUpperCase();
+        }
+
+        // Create new pass
+        function createPass(e) {
+            e.preventDefault();
+
+            const passData = {
+                id: generatePassId(),
+                name: document.getElementById('visitorName').value,
+                phone: document.getElementById('phoneNumber').value,
+                type: document.getElementById('passType').value,
+                department: document.getElementById('department').value,
+                validFrom: document.getElementById('validFrom').value,
+                validUntil: document.getElementById('validUntil').value,
+                purpose: document.getElementById('purpose').value,
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+
+            gatePasses.push(passData);
+            localStorage.setItem('gatePasses', JSON.stringify(gatePasses));
+
+            // Show success message and display pass
+            showPassModal(passData);
+            document.getElementById('gatePassForm').reset();
+            setDefaultDateTime();
+        }
+
+        // Show pass in modal
+        function showPassModal(passData) {
+            const modal = document.getElementById('passModal');
+            const content = document.getElementById('passContent');
+
+            const validFromDate = new Date(passData.validFrom).toLocaleString();
+            const validUntilDate = new Date(passData.validUntil).toLocaleString();
+
+            content.innerHTML = `
+                <div class="text-center border-2 border-blue-200 rounded-lg p-6 bg-blue-50">
+                    <div class="mb-4">
+                        <div class="text-2xl font-bold text-blue-800">${passData.id}</div>
+                        <div class="text-sm text-gray-600">Gate Pass ID</div>
+                    </div>
+                    
+                    <div class="space-y-3 text-left">
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Name:</span>
+                            <span class="text-gray-900">${passData.name}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Phone:</span>
+                            <span class="text-gray-900">${passData.phone}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Type:</span>
+                            <span class="text-gray-900 capitalize">${passData.type}</span>
+                        </div>
+                        ${passData.department ? `
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Department:</span>
+                            <span class="text-gray-900">${passData.department}</span>
+                        </div>
+                        ` : ''}
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Valid From:</span>
+                            <span class="text-gray-900">${validFromDate}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="font-medium text-gray-700">Valid Until:</span>
+                            <span class="text-gray-900">${validUntilDate}</span>
+                        </div>
+                        ${passData.purpose ? `
+                        <div class="mt-4">
+                            <span class="font-medium text-gray-700">Purpose:</span>
+                            <p class="text-gray-900 mt-1">${passData.purpose}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <div class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                            ${passData.status.toUpperCase()}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('passModal').classList.add('hidden');
+        }
+
+        // Print pass
+        function printPass() {
+            window.print();
+        }
+
+        // Load and display passes
+        function loadPasses() {
+            const tbody = document.getElementById('passesTableBody');
+            const searchTerm = document.getElementById('searchPasses').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            let filteredPasses = gatePasses.filter(pass => {
+                const matchesSearch = pass.name.toLowerCase().includes(searchTerm) || 
+                                    pass.id.toLowerCase().includes(searchTerm) ||
+                                    pass.phone.includes(searchTerm);
+                
+                const matchesStatus = !statusFilter || getPassStatus(pass) === statusFilter;
+                
+                return matchesSearch && matchesStatus;
+            });
+
+            tbody.innerHTML = filteredPasses.map(pass => {
+                const status = getPassStatus(pass);
+                const statusColor = status === 'active' ? 'green' : status === 'expired' ? 'red' : 'gray';
+                
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${pass.id}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${pass.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">${pass.type}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(pass.validUntil).toLocaleDateString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-${statusColor}-100 text-${statusColor}-800">
+                                ${status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                            <button onclick="viewPass('${pass.id}')" class="text-blue-600 hover:text-blue-900">View</button>
+                            ${status === 'active' ? `<button onclick="revokePass('${pass.id}')" class="text-red-600 hover:text-red-900">Revoke</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Get pass status
+        function getPassStatus(pass) {
+            if (pass.status === 'revoked') return 'revoked';
+            
+            const now = new Date();
+            const validUntil = new Date(pass.validUntil);
+            
+            return validUntil > now ? 'active' : 'expired';
+        }
+
+        // Filter passes
+        function filterPasses() {
+            loadPasses();
+        }
+
+        // View pass details
+        function viewPass(passId) {
+            const pass = gatePasses.find(p => p.id === passId);
+            if (pass) {
+                showPassModal(pass);
+            }
+        }
+
+        // Revoke pass
+        function revokePass(passId) {
+            if (confirm('Are you sure you want to revoke this pass?')) {
+                const passIndex = gatePasses.findIndex(p => p.id === passId);
+                if (passIndex !== -1) {
+                    gatePasses[passIndex].status = 'revoked';
+                    localStorage.setItem('gatePasses', JSON.stringify(gatePasses));
+                    loadPasses();
+                }
+            }
+        }
+
+        // Verify pass
+        function verifyPass() {
+            const passId = document.getElementById('verifyPassId').value.trim();
+            const resultDiv = document.getElementById('verificationResult');
+            
+            if (!passId) {
+                alert('Please enter a Pass ID');
+                return;
+            }
+
+            const pass = gatePasses.find(p => p.id === passId);
+            
+            if (!pass) {
+                resultDiv.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-red-600 text-xl font-semibold mb-2">❌ Invalid Pass</div>
+                        <p class="text-gray-600">Pass ID not found in the system</p>
+                    </div>
+                `;
+                resultDiv.className = 'mt-6 p-6 rounded-lg border border-red-200 bg-red-50';
+            } else {
+                const status = getPassStatus(pass);
+                const isValid = status === 'active';
+                
+                resultDiv.innerHTML = `
+                    <div class="text-center">
+                        <div class="${isValid ? 'text-green-600' : 'text-red-600'} text-xl font-semibold mb-4">
+                            ${isValid ? '✅ Valid Pass' : '❌ Invalid Pass'}
+                        </div>
+                        <div class="space-y-2 text-left">
+                            <div class="flex justify-between">
+                                <span class="font-medium">Name:</span>
+                                <span>${pass.name}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium">Type:</span>
+                                <span class="capitalize">${pass.type}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium">Valid Until:</span>
+                                <span>${new Date(pass.validUntil).toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="font-medium">Status:</span>
+                                <span class="capitalize font-semibold ${isValid ? 'text-green-600' : 'text-red-600'}">${status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                resultDiv.className = `mt-6 p-6 rounded-lg border ${isValid ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}`;
+            }
+            
+            resultDiv.classList.remove('hidden');
+            document.getElementById('verifyPassId').value = '';
+        }
+
+        // Export data to JSON file
+        function exportData() {
+            const dataStr = JSON.stringify(gatePasses, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `gate_passes_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            alert('Data exported successfully! Share this file with other systems to sync data.');
+        }
+
+        // Show import modal
+        function showImportModal() {
+            document.getElementById('importModal').classList.remove('hidden');
+        }
+
+        // Close import modal
+        function closeImportModal() {
+            document.getElementById('importModal').classList.add('hidden');
+            document.getElementById('importFile').value = '';
+            document.getElementById('importData').value = '';
+        }
+
+        // Import data from file or text
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const textInput = document.getElementById('importData');
+            
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        mergeData(importedData);
+                    } catch (error) {
+                        alert('Error reading file: Invalid JSON format');
+                    }
+                };
+                
+                reader.readAsText(file);
+            } else if (textInput.value.trim()) {
+                try {
+                    const importedData = JSON.parse(textInput.value);
+                    mergeData(importedData);
+                } catch (error) {
+                    alert('Error parsing data: Invalid JSON format');
+                }
+            } else {
+                alert('Please select a file or paste data to import');
+            }
+        }
+
+        // Merge imported data with existing data
+        function mergeData(importedData) {
+            if (!Array.isArray(importedData)) {
+                alert('Invalid data format: Expected an array of gate passes');
+                return;
+            }
+
+            let mergedCount = 0;
+            let newCount = 0;
+
+            importedData.forEach(importedPass => {
+                if (importedPass.id) {
+                    const existingIndex = gatePasses.findIndex(p => p.id === importedPass.id);
+                    
+                    if (existingIndex !== -1) {
+                        gatePasses[existingIndex] = importedPass;
+                        mergedCount++;
+                    } else {
+                        gatePasses.push(importedPass);
+                        newCount++;
+                    }
+                }
+            });
+
+            localStorage.setItem('gatePasses', JSON.stringify(gatePasses));
+            loadPasses();
+            closeImportModal();
+            
+            alert(`Data imported successfully!\nNew passes: ${newCount}\nUpdated passes: ${mergedCount}`);
+        }
+
+        // Sync data (generate shareable link)
+        function syncData() {
+            const dataStr = JSON.stringify(gatePasses);
+            const encodedData = btoa(dataStr);
+            
+            // Create shareable URL with data
+            const shareableUrl = `${window.location.origin}${window.location.pathname}?data=${encodedData}`;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(shareableUrl).then(() => {
+                alert('Shareable link copied to clipboard! Anyone with this link can access the current data.');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = shareableUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Shareable link copied to clipboard! Anyone with this link can access the current data.');
+            });
+        }
+
+        // Load data from URL parameter on page load
+        function loadDataFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const encodedData = urlParams.get('data');
+            
+            if (encodedData) {
+                try {
+                    const decodedData = atob(encodedData);
+                    const urlData = JSON.parse(decodedData);
+                    
+                    if (Array.isArray(urlData) && urlData.length > 0) {
+                        const confirmLoad = confirm(`Found ${urlData.length} gate passes in the shared link. Do you want to load this data? This will replace your current data.`);
+                        
+                        if (confirmLoad) {
+                            gatePasses = urlData;
+                            localStorage.setItem('gatePasses', JSON.stringify(gatePasses));
+                            loadPasses();
+                            
+                            // Clean URL
+                            window.history.replaceState({}, document.title, window.location.pathname);
+                            
+                            alert('Shared data loaded successfully!');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading shared data:', error);
+                }
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9755084862a431a5',t:'MTc1NjIyOTE2Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
